@@ -1,0 +1,67 @@
+# Tệp ghép mở rộng kho báo cáo Microsoft SQL Server 2022 (Reporting Data Warehouse)
+# Chạy kèm bản demo nhẹ: docker compose -f docker-compose.demo.yml -f docker-compose.mssql.yml up -d
+# Lưu ý: Ánh xạ cổng 14330 -> 1433 trên máy chủ để không đụng SQL Server cài sẵn trên Windows (cổng 1433).
+
+services:
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: demo_mssql
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Express"
+      MSSQL_SA_PASSWORD: ${MSSQL_PASSWORD:-FraudDW_S3cur3!2026}
+    ports:
+      - "14330:1433"
+    volumes:
+      - demo_mssql_data:/var/opt/mssql
+    networks:
+      - demo_network
+    mem_limit: 2g
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q \"SELECT 1\" || /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q \"SELECT 1\"",
+        ]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 25s
+
+  mssql_reporting_sync:
+    build:
+      context: .
+      dockerfile: Dockerfile.consumer
+    container_name: demo_mssql_sync
+    command: >
+      python -m scripts.mssql_reporting_sync
+      --sync-postgres --verify
+      --report-output data/experiments/mssql_reporting_verification.json
+    environment:
+      POSTGRES_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-fraud_db}
+      POSTGRES_USER: ${POSTGRES_USER:-fraud_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fraud_pass_S3cur3!}
+      MSSQL_HOST: mssql
+      MSSQL_PORT: "1433"
+      MSSQL_DB: ${MSSQL_DB:-FraudDetectionDW}
+      MSSQL_USER: sa
+      MSSQL_PASSWORD: ${MSSQL_PASSWORD:-FraudDW_S3cur3!2026}
+      MSSQL_TRUSTED_CONNECTION: "false"
+      MSSQL_DRIVER: pymssql
+      PYTHONPATH: /app
+    volumes:
+      - ./scripts:/app/scripts
+      - ./docker:/app/docker:ro
+      - ./data:/app/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mssql:
+        condition: service_healthy
+    networks:
+      - demo_network
+    mem_limit: 512m
+    restart: "no"
+
+volumes:
+  demo_mssql_data:

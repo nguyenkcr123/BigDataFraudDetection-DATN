@@ -1,0 +1,45 @@
+# Usage with docker-compose.demo.yml. The S3 endpoint is private to Compose.
+services:
+  lakehouse-s3:
+    image: chrislusf/seaweedfs:3.84
+    command: ["server", "-ip=lakehouse-s3", "-ip.bind=0.0.0.0", "-dir=/data", "-s3", "-s3.config=/etc/seaweedfs/s3.json", "-master.volumePreallocate=false"]
+    volumes:
+      - demo_lakehouse:/data
+      - ./docker/seaweedfs-demo-s3.json:/etc/seaweedfs/s3.json:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8333/"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+    networks:
+      - demo_network
+
+  lakehouse-init:
+    image: chrislusf/seaweedfs:3.84
+    depends_on:
+      lakehouse-s3:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        if ! wget -q -O /dev/null http://lakehouse-s3:8333/fraud-lakehouse; then
+          printf 's3.bucket.create -name fraud-lakehouse\n' | weed shell -master=lakehouse-s3:9333
+        fi
+        wget -q -O /dev/null http://lakehouse-s3:8333/fraud-lakehouse
+    networks:
+      - demo_network
+
+  transaction_consumer:
+    environment:
+      ENABLE_DELTA: "true"
+      MINIO_ENDPOINT: http://lakehouse-s3:8333
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      KAFKA_MAX_OFFSETS_PER_TRIGGER: "20000"
+    depends_on:
+      lakehouse-init:
+        condition: service_completed_successfully
+    mem_limit: 3g
+
+volumes:
+  demo_lakehouse:

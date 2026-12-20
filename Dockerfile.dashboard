@@ -1,0 +1,13 @@
+FROM python:3.10-slim
+
+WORKDIR /app
+COPY requirements-dashboard.txt .
+RUN pip install --no-cache-dir -r requirements-dashboard.txt
+RUN pip install --no-cache-dir xgboost-cpu==3.2.0 catboost==1.2.10
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && \
+    rm -rf /var/lib/apt/lists/* && pip install --no-cache-dir lightgbm==4.6.0
+COPY app/ app/
+COPY scripts/ scripts/
+COPY .streamlit/ .streamlit/
+
+CMD ["streamlit", "run", "app/streamlit_app.py", "--server.port=8501", "--server.address=0.0.0.0"]

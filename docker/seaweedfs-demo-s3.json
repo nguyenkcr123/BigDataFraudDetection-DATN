@@ -1,0 +1,13 @@
+{
+  "identities": [
+    {
+      "name": "fraud-demo",
+      "credentials": [{"accessKey": "test", "secretKey": "test"}],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    },
+    {
+      "name": "anonymous",
+      "actions": ["Read", "List"]
+    }
+  ]
+}

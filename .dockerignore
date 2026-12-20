@@ -1,0 +1,11 @@
+.git
+.env
+.env.smtp
+.venv
+__pycache__
+**/__pycache__
+data/
+dashboard-accounts.json
+dashboard-demo-accounts.json
+dashboard-demo-login.txt
+mlflow/

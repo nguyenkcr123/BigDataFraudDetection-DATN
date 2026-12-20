@@ -1,0 +1,3 @@
+{$FRAUD_PUBLIC_HOST} {
+    reverse_proxy streamlit:8501
+}

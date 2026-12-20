@@ -1,0 +1,52 @@
+{
+  "train_dataset": "data\\external\\ecommerce_fraud_first_100k.csv",
+  "train_rows": 80000,
+  "train_fraud": 1856,
+  "test_dataset": "data\\external\\ecommerce_fraud_umuttuygurr.csv",
+  "test_rows": 59939,
+  "test_fraud": 1309,
+  "test_start": "2024-09-01T06:09:08+00:00",
+  "baseline_reproduced": true,
+  "threshold": 0.5,
+  "metrics": {
+    "decision_tree": {
+      "precision": 0.8580827067669173,
+      "recall": 0.6974789915966386,
+      "f1": 0.7694900969237253,
+      "tn": 58479,
+      "fp": 151,
+      "fn": 396,
+      "tp": 913,
+      "threshold": 0.5,
+      "meets_target": false,
+      "accuracy": 0.9908740552895444,
+      "average_precision": 0.8021683752831328
+    },
+    "random_forest": {
+      "precision": 0.9649717514124294,
+      "recall": 0.6524064171122995,
+      "f1": 0.7784867821330902,
+      "tn": 58599,
+      "fp": 31,
+      "fn": 455,
+      "tp": 854,
+      "threshold": 0.5,
+      "meets_target": false,
+      "accuracy": 0.9918917566192296,
+      "average_precision": 0.8339189769191016
+    },
+    "lightgbm": {
+      "precision": 0.9242424242424242,
+      "recall": 0.6990068754774638,
+      "f1": 0.7959982601130926,
+      "tn": 58555,
+      "fp": 75,
+      "fn": 394,
+      "tp": 915,
+      "threshold": 0.5,
+      "meets_target": false,
+      "accuracy": 0.992175378301273,
+      "average_precision": 0.8288785329260361
+    }
+  }
+}

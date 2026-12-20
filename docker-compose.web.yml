@@ -1,0 +1,31 @@
+# Apply on top of docker-compose.demo.yml. Only Caddy publishes host ports.
+services:
+  kafka:
+    ports: !reset []
+  postgres:
+    ports: !reset []
+  redis:
+    ports: !reset []
+  mlflow:
+    ports: !reset []
+  fastapi:
+    ports: !reset []
+  streamlit:
+    ports: !reset []
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      FRAUD_PUBLIC_HOST: ${FRAUD_PUBLIC_HOST:?Set FRAUD_PUBLIC_HOST to the dashboard DNS name}
+    volumes:
+      - ./docker/fraud.Caddyfile:/etc/caddy/Caddyfile:ro
+      - fraud_caddy_data:/data
+    depends_on:
+      - streamlit
+    networks:
+      - demo_network
+    restart: unless-stopped
+volumes:
+  fraud_caddy_data:

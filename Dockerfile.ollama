@@ -1,0 +1,4 @@
+FROM alpine:3.23
+RUN apk add --no-cache ollama ca-certificates
+ENV OLLAMA_HOST=0.0.0.0:11434
+CMD ["ollama", "serve"]
